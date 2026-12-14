@@ -91,3 +91,23 @@ def round_robin(procs, quantum):
         else:
             p.completion = t
     return _merge(gantt), ps
+
+
+
+
+def metrics(finished, gantt):
+    """Per-process and average metrics for the comparison table."""
+    rows = []
+    for p in sorted(finished, key=lambda p: p.pid):
+        tat = p.completion - p.arrival
+        rows.append({"pid": p.pid, "completion": p.completion,
+                     "turnaround": tat, "waiting": tat - p.burst,
+                     "response": p.first_run - p.arrival})
+    k = len(rows)
+    return {
+        "per_process": rows,
+        "avg_waiting": sum(r["waiting"] for r in rows) / k,
+        "avg_turnaround": sum(r["turnaround"] for r in rows) / k,
+        "avg_response": sum(r["response"] for r in rows) / k,
+        "context_switches": max(0, len(gantt) - 1),
+    }
