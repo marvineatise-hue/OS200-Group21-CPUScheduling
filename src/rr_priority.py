@@ -47,3 +47,34 @@ def _merge(gantt):
         else:
             merged.append((pid, s, e))
     return merged
+
+
+
+
+
+
+def round_robin(procs, quantum):
+    """Returns (gantt, finished_processes)."""
+    if quantum <= 0:
+        raise ValueError("quantum must be a positive integer")
+    ps = _clone(procs)
+    n, i, t = len(ps), 0, 0
+    queue, gantt = deque(), []
+
+    while i < n or queue:
+        while i < n and ps[i].arrival <= t:
+            queue.append(ps[i]); i += 1
+        p = queue.popleft()
+        if p.first_run < 0:
+            p.first_run = t
+        run = min(quantum, p.remaining)
+        gantt.append((p.pid, t, t + run))
+        t += run
+        p.remaining -= run
+        while i < n and ps[i].arrival <= t:    # new arrivals first...
+            queue.append(ps[i]); i += 1
+        if p.remaining > 0:
+            queue.append(p)                    # ...then the preempted process
+        else:
+            p.completion = t
+    return _merge(gantt), ps
