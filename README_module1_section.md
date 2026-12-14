@@ -1,4 +1,4 @@
-## Module 1 - FCFS, SJF and SRTF  (owner: <YOUR FULL NAME>, <index number>)
+## Module 1 - FCFS, SJF and SRTF  (owner: <Atise Marvin Elipklim>, <225IT02000158>)
 
 Install:  `pip install -r requirements.txt`   (Python 3.9+)
 
@@ -8,7 +8,7 @@ python module1\_fcfs\_sjf.py --file data/test1\_classic.csv --plot
 Options: `--algo fcfs|sjf|srtf|all`, `--no-log`, `--save chart.png`,
 live parameter change: `--set P2.burst=10` or `--set P3.arrival=0` (repeatable).
 
-Input: CSV `pid,arrival,burst` or JSON `{"processes":\[{"pid":..,"arrival":..,"burst":..}]}`.
+Input: CSV `pid,arrival,burst` or JSON `{"processes":\\\[{"pid":..,"arrival":..,"burst":..}]}`.
 Test files: test1\_classic.csv (textbook example), test2\_edge\_idle\_ties.csv (idle CPU gaps,
 simultaneous arrivals, equal bursts), test3\_convoy.json (long job first -> convoy effect).
 
