@@ -26,3 +26,24 @@ class Process:
 
     def __post_init__(self):
         self.remaining = self.burst
+
+
+
+
+
+
+def _clone(procs):
+    """Fresh copies so each algorithm runs on identical, untouched input."""
+    return sorted((Process(p.pid, p.arrival, p.burst, p.priority) for p in procs),
+                  key=lambda p: (p.arrival, p.pid))
+
+
+def _merge(gantt):
+    """Merge back-to-back segments of the same process: (A,0,1),(A,1,2) -> (A,0,2)."""
+    merged = []
+    for pid, s, e in gantt:
+        if merged and merged[-1][0] == pid and merged[-1][2] == s:
+            merged[-1] = (pid, merged[-1][1], e)
+        else:
+            merged.append((pid, s, e))
+    return merged
