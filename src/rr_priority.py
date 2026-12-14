@@ -54,8 +54,6 @@ def _merge(gantt):
 
 
 
-
-
 def round_robin(procs, quantum):
     """Returns (gantt, finished_processes)."""
     if quantum <= 0:
@@ -65,16 +63,8 @@ def round_robin(procs, quantum):
     queue, gantt = deque(), []
 
     while i < n or queue:
-        while i < n and ps[i].arrival <= t:
-            queue.append(ps[i]); i += 1
-
-    while i < n or queue:
         if not queue:                          # CPU idle: jump to next arrival
             t = max(t, ps[i].arrival)
-        while i < n and ps[i].arrival <= t:
-            queue.append(ps[i]); i += 1
-
-    while i < n or queue:
         while i < n and ps[i].arrival <= t:
             queue.append(ps[i]); i += 1
         p = queue.popleft()
@@ -91,8 +81,6 @@ def round_robin(procs, quantum):
         else:
             p.completion = t
     return _merge(gantt), ps
-
-
 
 
 def metrics(finished, gantt):
