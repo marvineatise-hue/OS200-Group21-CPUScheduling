@@ -3,3 +3,7 @@ __pycache__/
 venv/
 scratch.py
 *.png
+.vscode/
+.vscode/
+scratch.py
+*.png
