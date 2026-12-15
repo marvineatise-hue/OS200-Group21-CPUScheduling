@@ -157,3 +157,21 @@ def plot_gantt(gantt, title="Gantt chart"):
     ax.set_title(title)
     ax.grid(axis="x", alpha=0.3)
     return fig
+
+
+def print_gantt(gantt):
+    print(" ".join(f"[{pid} {s}-{e}]" for pid, s, e in gantt))
+
+
+def plot_gantt(gantt, title="Gantt chart"):
+    import matplotlib.pyplot as plt
+    pids = sorted({g[0] for g in gantt})
+    fig, ax = plt.subplots(figsize=(9, 2 + 0.4 * len(pids)))
+    for pid, s, e in gantt:
+        ax.broken_barh([(s, e - s)], (pids.index(pid) - 0.4, 0.8))
+    ax.set_yticks(range(len(pids)))
+    ax.set_yticklabels(pids)
+    ax.set_xlabel("Time")
+    ax.set_title(title)
+    ax.grid(axis="x", alpha=0.3)
+    return fig
