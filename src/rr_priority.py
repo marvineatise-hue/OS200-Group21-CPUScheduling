@@ -175,3 +175,24 @@ def plot_gantt(gantt, title="Gantt chart"):
     ax.set_title(title)
     ax.grid(axis="x", alpha=0.3)
     return fig
+
+
+def load_processes(path):
+    """Read a CSV with columns pid,arrival,burst,priority into Process objects."""
+    import csv
+    procs = []
+    with open(path, newline="", encoding="utf-8-sig") as fh:
+        for n, row in enumerate(csv.DictReader(fh), start=2):
+            try:
+                p = Process(row["pid"].strip(), int(row["arrival"]),
+                            int(row["burst"]), int(row.get("priority") or 0))
+            except (KeyError, ValueError) as exc:
+                raise ValueError(f"{path}, line {n}: bad row {row}") from exc
+            if p.burst <= 0 or p.arrival < 0:
+                raise ValueError(f"{path}, line {n}: burst must be > 0 and arrival >= 0")
+            procs.append(p)
+    if not procs:
+        raise ValueError(f"{path}: no processes found")
+    if len({p.pid for p in procs}) != len(procs):
+        raise ValueError(f"{path}: duplicate pid")
+    return procs
