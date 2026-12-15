@@ -99,3 +99,44 @@ def metrics(finished, gantt):
         "avg_response": sum(r["response"] for r in rows) / k,
         "context_switches": max(0, len(gantt) - 1),
     }
+
+
+
+def priority_aging(procs, aging_interval=5):
+    """Preemptive priority scheduling, one time unit per tick.
+    Returns (gantt, finished_processes)."""
+    if aging_interval < 0:
+        raise ValueError("aging_interval must be >= 0")
+    ps = _clone(procs)
+    n, i, t, done = len(ps), 0, 0, 0
+    eff = {p.pid: p.priority for p in ps}      # effective (aged) priority
+    waited = {p.pid: 0 for p in ps}            # ticks waited since last aged or run
+    ready, gantt = [], []
+
+    while done < n:
+        while i < n and ps[i].arrival <= t:
+            ready.append(ps[i]); i += 1
+        if not ready:                          # CPU idle: jump to next arrival
+            t = ps[i].arrival
+            continue
+        cur = min(ready, key=lambda p: (eff[p.pid], p.arrival, p.pid))
+        if cur.first_run < 0:
+            cur.first_run = t
+        gantt.append((cur.pid, t, t + 1))
+        cur.remaining -= 1
+        t += 1
+        waited[cur.pid] = 0
+        for p in ready:                        # everyone else waited one tick
+            if p is cur:
+                continue
+            waited[p.pid] += 1
+            if aging_interval > 0 and waited[p.pid] >= aging_interval:
+                eff[p.pid] = max(0, eff[p.pid] - 1)
+                waited[p.pid] = 0
+        if cur.remaining == 0:
+            cur.completion = t
+            ready.remove(cur)
+            done += 1
+    return _merge(gantt), ps
+
+    
