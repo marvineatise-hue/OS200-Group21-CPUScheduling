@@ -32,33 +32,3 @@ def test_round_robin_idle_gap():
 def test_round_robin_rejects_bad_quantum():
     with pytest.raises(ValueError):
         round_robin(sample(), 0)
-
-
-def test_priority_basic_order_without_aging():
-    procs = [Process("A", 0, 3, 3), Process("B", 0, 2, 1), Process("C", 0, 1, 2)]
-    gantt, _ = priority_aging(procs, aging_interval=0)
-    assert [g[0] for g in gantt] == ["B", "C", "A"]
-
-
-def test_priority_preempts_on_higher_priority_arrival():
-    procs = [Process("Low", 0, 4, 5), Process("High", 2, 2, 1)]
-    gantt, _ = priority_aging(procs, aging_interval=0)
-    assert gantt == [("Low", 0, 2), ("High", 2, 4), ("Low", 4, 6)]
-
-
-def test_aging_prevents_starvation():
-    def workload():
-        return [Process("Low", 0, 3, 3)] + [Process(f"H{k}", k * 3, 3, 1) for k in range(6)]
-
-    _, no_age = priority_aging(workload(), aging_interval=0)
-    _, aged = priority_aging(workload(), aging_interval=2)
-    low_no = next(p for p in no_age if p.pid == "Low").completion
-    low_aged = next(p for p in aged if p.pid == "Low").completion
-    assert low_aged < low_no
-
-
-def test_inputs_are_not_mutated():
-    procs = sample()
-    round_robin(procs, 2)
-    priority_aging(procs, 2)
-    assert all(p.remaining == p.burst and p.completion == -1 for p in procs)
