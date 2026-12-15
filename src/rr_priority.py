@@ -196,3 +196,42 @@ def load_processes(path):
     if len({p.pid for p in procs}) != len(procs):
         raise ValueError(f"{path}: duplicate pid")
     return procs
+
+
+def print_comparison(results):
+    header = f"{'Algorithm':<30}{'Avg wait':>10}{'Avg TAT':>10}{'Avg resp':>10}{'Switches':>10}"
+    print(header)
+    print("-" * len(header))
+    for name, m in results.items():
+        print(f"{name:<30}{m['avg_waiting']:>10.2f}{m['avg_turnaround']:>10.2f}"
+              f"{m['avg_response']:>10.2f}{m['context_switches']:>10d}")
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description="Round Robin vs Priority with aging")
+    ap.add_argument("file", help="CSV with columns pid,arrival,burst,priority")
+    ap.add_argument("--quantum", type=int, default=2, help="Round Robin time quantum")
+    ap.add_argument("--aging", type=int, default=5, help="aging interval (0 = off)")
+    ap.add_argument("--plot", action="store_true", help="save a Gantt PNG per algorithm")
+    args = ap.parse_args(argv)
+
+    procs = load_processes(args.file)
+    runs = {
+        f"Round Robin (q={args.quantum})": round_robin(procs, args.quantum),
+        "Priority (no aging)": priority_aging(procs, 0),
+        f"Priority (aging every {args.aging})": priority_aging(procs, args.aging),
+    }
+    results = {}
+    for k, (name, (gantt, fin)) in enumerate(runs.items(), start=1):
+        print(f"\n{name}")
+        print_gantt(gantt)
+        results[name] = metrics(fin, gantt)
+        if args.plot:
+            plot_gantt(gantt, name).savefig(f"gantt_{k}.png")
+    print()
+    print_comparison(results)
+
+
+if __name__ == "__main__":
+    main()
