@@ -39,3 +39,14 @@ gantt() for their charts and the comparison table.
 
 ## Limits
 Times are whole numbers. There is no I/O blocking, so processes are CPU-only.
+
+
+## Example runs
+
+    python run_mlfq.py --file processes_large.csv
+    python run_mlfq.py --file processes_large.csv --cs 0
+    python compare.py --file processes_large.csv --cs 1
+
+With six processes and switch cost 1, the average waiting time is 23.67.
+With switch cost 0 it is 14.33, so switching costs about 9 extra time units
+of waiting per process on this input.
